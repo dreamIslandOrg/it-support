@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מוקד תקלות מחשוב</title>
+<style>
+  :root {
+    --bg: #f4f6fb; --card: #ffffff; --ink: #1a2233; --muted: #5a6478; --line: #d9dfeb;
+    --brand: #0a7f87; --brand-ink: #ffffff; --brand-soft: #e0f6f6;
+    --teal-1: #19b5b8; --teal-2: #0a7f87;
+    --open: #b42318; --open-soft: #fde8e6;
+    --prog: #9a5b00; --prog-soft: #fff1d6;
+    --done: #137a3a; --done-soft: #e3f5ea;
+    --focus: #ffbf47; --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  html { font-size: 18px; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Segoe UI", Arial, "Noto Sans Hebrew", sans-serif; line-height: 1.5; }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 16px; }
+  header.top { background: linear-gradient(135deg, var(--teal-1) 0%, var(--teal-2) 100%); color: #fff; box-shadow: 0 4px 18px rgba(10,127,135,.25); }
+  header.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 20px; padding-bottom: 20px; }
+  .brand { display: flex; align-items: center; gap: 14px; }
+  .logo { width: 52px; height: 52px; border-radius: 14px; background: rgba(255,255,255,.2); border: 1px solid rgba(255,255,255,.35); display: grid; place-items: center; font-size: 1.7rem; flex-shrink: 0; }
+  header.top h1 { margin: 0; font-size: 1.45rem; letter-spacing: -.01em; text-shadow: 0 1px 2px rgba(0,0,0,.15); }
+  header.top p { margin: 2px 0 0; font-size: .9rem; display: flex; gap: 6px; flex-wrap: wrap; }
+  header.top p span { background: rgba(255,255,255,.2); border-radius: 999px; padding: 1px 10px; font-weight: 600; }
+  .demo { background: #fff4c2; color: #5c4400; text-align: center; padding: 8px 16px; font-size: .85rem; }
+  h2 { font-size: 1.4rem; margin: 8px 0 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; margin-bottom: 16px; }
+  button, .btn { font: inherit; cursor: pointer; border-radius: 12px; border: 2px solid transparent; min-height: 52px; padding: 10px 20px; font-weight: 600; }
+  .btn-primary { background: var(--brand); color: var(--brand-ink); }
+  .btn-primary:hover { filter: brightness(1.08); }
+  .btn-ghost { background: transparent; color: var(--brand); border-color: var(--brand); }
+  .btn-light { background: rgba(255,255,255,.15); color: #fff; border-color: rgba(255,255,255,.6); min-height: 44px; padding: 6px 14px; }
+  button:disabled { opacity: .6; cursor: wait; }
+  :focus-visible { outline: 4px solid var(--focus); outline-offset: 2px; }
+  .hidden { display: none !important; }
+
+  .home { display: grid; gap: 16px; grid-template-columns: 1fr 1fr; margin-top: 12px; }
+  .home button { min-height: 170px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; font-size: 1.3rem; border-radius: 18px; }
+  .home .big-ico { font-size: 2.6rem; line-height: 1; }
+  .home small { font-weight: 400; font-size: .9rem; opacity: .85; }
+  .home .mgr { background: var(--card); color: var(--ink); border-color: var(--line); }
+  @media (max-width: 600px) { .home { grid-template-columns: 1fr; } .home button { min-height: 120px; } }
+
+  label, legend { display: block; font-weight: 700; margin-bottom: 6px; }
+  .hint { font-weight: 400; color: var(--muted); font-size: .85rem; }
+  input[type=text], input[type=tel], input[type=password], textarea {
+    width: 100%; font: inherit; padding: 12px 14px; border: 2px solid var(--line); border-radius: 12px; background: #fff; color: var(--ink);
+  }
+  input:focus, textarea:focus { border-color: var(--brand); }
+  textarea { min-height: 140px; resize: vertical; }
+  .field { margin-bottom: 18px; }
+  fieldset { border: 0; padding: 0; margin: 0 0 18px; }
+  .biz { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .biz input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .biz label { margin: 0; text-align: center; padding: 16px 8px; border: 2px solid var(--line); border-radius: 12px; cursor: pointer; background: #fff; font-size: 1.05rem; }
+  .biz input:checked + label { border-color: var(--brand); background: var(--brand-soft); color: var(--brand); box-shadow: inset 0 0 0 2px var(--brand); }
+  .biz input:focus-visible + label { outline: 4px solid var(--focus); outline-offset: 2px; }
+  @media (max-width: 480px) { .biz { grid-template-columns: 1fr; } }
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  .err { color: var(--open); font-weight: 600; min-height: 1.5em; margin: 8px 0; }
+  .success { text-align: center; padding: 32px 20px; }
+  .success .num { font-size: 2.4rem; font-weight: 800; color: var(--brand); margin: 8px 0; }
+
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+  .who { font-size: 1.05rem; }
+  .role { display: inline-block; background: var(--brand-soft); color: var(--brand); border-radius: 999px; padding: 2px 12px; font-size: .85rem; font-weight: 700; margin-inline-start: 6px; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
+  .stat { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; text-align: center; }
+  .stat b { display: block; font-size: 2rem; line-height: 1.1; }
+  .stat span { color: var(--muted); font-size: .9rem; }
+  .stat.open b { color: var(--open); } .stat.prog b { color: var(--prog); } .stat.done b { color: var(--done); }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: 10px 8px; text-align: right; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-size: .85rem; font-weight: 600; }
+  td.n { font-weight: 700; }
+  .tbl-wrap { overflow-x: auto; }
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+  .chip { min-height: 44px; padding: 6px 14px; background: #fff; border: 2px solid var(--line); color: var(--ink); font-weight: 600; border-radius: 999px; }
+  .chip[aria-pressed=true] { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .ticket { border-inline-start: 6px solid var(--line); }
+  .ticket.s-open { border-inline-start-color: var(--open); }
+  .ticket.s-prog { border-inline-start-color: var(--prog); }
+  .ticket.late { box-shadow: 0 0 0 2px var(--open-soft); }
+  .t-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .t-id { font-weight: 800; }
+  .tag { border-radius: 999px; padding: 2px 12px; font-size: .85rem; font-weight: 700; background: #eef1f6; color: var(--ink); }
+  .tag.open { background: var(--open-soft); color: var(--open); }
+  .tag.prog { background: var(--prog-soft); color: var(--prog); }
+  .tag.late { background: var(--open); color: #fff; }
+  .t-desc { white-space: pre-wrap; font-size: 1.05rem; margin: 6px 0 10px; }
+  .t-meta { color: var(--muted); font-size: .9rem; display: flex; flex-wrap: wrap; gap: 4px 18px; }
+  .t-meta a { color: var(--brand); font-weight: 600; }
+  .seg { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--line); }
+  .seg-label { width: 100%; font-size: .85rem; color: var(--muted); font-weight: 600; }
+  .seg button { min-height: 48px; background: #fff; border-color: var(--line); color: var(--ink); flex: 1 1 110px; }
+  .seg button[aria-pressed=true].b-open { background: var(--open-soft); border-color: var(--open); color: var(--open); }
+  .seg button[aria-pressed=true].b-prog { background: var(--prog-soft); border-color: var(--prog); color: var(--prog); }
+  .seg button.b-done { color: var(--done); border-color: var(--done); }
+  .seg button.b-done:hover { background: var(--done-soft); }
+  .empty { text-align: center; color: var(--muted); padding: 40px 16px; font-size: 1.1rem; }
+  .muted { color: var(--muted); font-size: .85rem; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 12px 22px; border-radius: 12px; z-index: 10; max-width: 90vw; }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">🖥️</div>
+      <div>
+        <h1>מוקד תקלות מחשוב</h1>
+        <p><span>דוריה</span><span>נסיה</span><span>דרים איילנד</span></p>
+      </div>
+    </div>
+    <button type="button" id="homeBtn" class="btn-light hidden" onclick="goHome()">דף הבית</button>
+  </div>
+</header>
+<div id="demoBanner" class="demo hidden">מצב הדגמה — הנתונים נשמרים רק בדפדפן הזה. קודים לניסיון: מנהל דוריה 1111 · נסיה 2222 · דרים איילנד 3333 · IT 9999 · מנכ"ל 8888</div>
+
+<main class="wrap" id="main">
+
+  <!-- דף הבית -->
+  <section id="v-home">
+    <h2 class="sr">מה תרצו לעשות?</h2>
+    <div class="home">
+      <button type="button" class="btn-primary" onclick="show('report')">
+        <span class="big-ico" aria-hidden="true">🛠️</span>
+        דיווח על תקלה
+        <small>לכל העובדים — בלי סיסמה</small>
+      </button>
+      <button type="button" class="mgr" onclick="show('login')">
+        <span class="big-ico" aria-hidden="true">📋</span>
+        כניסת מנהלים
+        <small>מנהלי עסקים · IT · הנהלה</small>
+      </button>
+    </div>
+  </section>
+
+  <!-- פתיחת תקלה -->
+  <section id="v-report" class="hidden">
+    <h2>דיווח על תקלת מחשוב</h2>
+    <form class="card" id="reportForm" novalidate>
+      <fieldset>
+        <legend>באיזה בית עסק? <span aria-hidden="true">*</span></legend>
+        <div class="biz" role="radiogroup">
+          <input type="radio" name="business" id="b1" value="דוריה"><label for="b1">דוריה</label>
+          <input type="radio" name="business" id="b2" value="נסיה"><label for="b2">נסיה</label>
+          <input type="radio" name="business" id="b3" value="דרים איילנד"><label for="b3">דרים איילנד</label>
+        </div>
+      </fieldset>
+      <div class="field">
+        <label for="desc">מה התקלה? <span aria-hidden="true">*</span> <span class="hint">— למשל: "המדפסת בקבלה לא מדפיסה"</span></label>
+        <textarea id="desc" name="description" maxlength="2000" required></textarea>
+      </div>
+      <div class="field">
+        <label for="name">השם שלך <span aria-hidden="true">*</span></label>
+        <input type="text" id="name" name="name" maxlength="80" autocomplete="name" required>
+      </div>
+      <div class="field">
+        <label for="phone">טלפון לחזרה <span class="hint">(לא חובה)</span></label>
+        <input type="tel" id="phone" name="phone" maxlength="30" autocomplete="tel" inputmode="tel" dir="ltr" style="text-align:right">
+      </div>
+      <p class="err" id="reportErr" role="alert"></p>
+      <div class="actions">
+        <button type="submit" class="btn-primary" id="reportSubmit">שליחת התקלה</button>
+        <button type="button" class="btn-ghost" onclick="goHome()">ביטול</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- אישור -->
+  <section id="v-done" class="hidden">
+    <div class="card success" role="status">
+      <div style="font-size:3rem" aria-hidden="true">✅</div>
+      <h2>התקלה נשלחה בהצלחה</h2>
+      <p>מספר התקלה:</p>
+      <div class="num" id="doneNum"></div>
+      <p class="muted">צוות ה-IT קיבל את הפנייה ויטפל בה בהקדם.</p>
+      <div class="actions" style="justify-content:center">
+        <button type="button" class="btn-primary" onclick="show('report')">דיווח על תקלה נוספת</button>
+        <button type="button" class="btn-ghost" onclick="goHome()">חזרה לדף הבית</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- כניסה -->
+  <section id="v-login" class="hidden">
+    <h2>כניסת מנהלים</h2>
+    <form class="card" id="loginForm" novalidate>
+      <div class="field">
+        <label for="code">קוד גישה</label>
+        <input type="password" id="code" inputmode="numeric" autocomplete="current-password" dir="ltr" style="text-align:center;font-size:1.4rem;letter-spacing:.3em">
+        <p class="hint">את הקוד מקבלים מאחראי ה-IT.</p>
+      </div>
+      <p class="err" id="loginErr" role="alert"></p>
+      <div class="actions">
+        <button type="submit" class="btn-primary" id="loginSubmit">כניסה</button>
+        <button type="button" class="btn-ghost" onclick="goHome()">ביטול</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- לוח בקרה -->
+  <section id="v-dash" class="hidden">
+    <div class="bar">
+      <div class="who" id="who"></div>
+      <div class="actions">
+        <button type="button" class="btn-ghost" onclick="loadDash()" id="refreshBtn">רענון ↻</button>
+        <button type="button" class="btn-ghost" onclick="logout()">יציאה</button>
+      </div>
+    </div>
+    <div class="stats" id="stats"></div>
+    <div class="card hidden" id="bizTable"></div>
+    <div id="filters"></div>
+    <p class="muted" id="updatedAt" aria-live="polite"></p>
+    <div id="list"></div>
+  </section>
+</main>
+
+<div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ---------- חיבור לשרת (או מצב הדגמה מקומי) ---------- */
+/* כתובת המערכת ב-Google (פריסה ← ניהול פריסות ← כתובת שמסתיימת ב-/exec) */
+const API_URL = 'https://script.google.com/macros/s/AKfycbzIdiG6qcvyRQKHkLPHRVpicblbGW7hDnsxL-HtXV1NyKIuYba9pe4G_h25YBhO6H02Zg/exec';
+const IN_GAS = !!(window.google && google.script && google.script.run);
+const LIVE = IN_GAS || (!!API_URL && !/[?&]demo\b/.test(location.search));
+
+function api(fn) {
+  const args = Array.prototype.slice.call(arguments, 1);
+  return new Promise(function (resolve, reject) {
+    const fail = function (e) { reject(new Error(String((e && e.message) || e).replace(/^(Exception|Error):\s*/, ''))); };
+    if (IN_GAS) {
+      const r = google.script.run.withSuccessHandler(resolve).withFailureHandler(fail);
+      r[fn].apply(r, args);
+    } else if (LIVE) {
+      // credentials: 'omit' — בלי עוגיות של Google, ולכן ריבוי חשבונות לא מפריע
+      fetch(API_URL, { method: 'POST', credentials: 'omit', redirect: 'follow',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: fn, args: args }) })
+        .then(function (r) { return r.json(); })
+        .then(function (res) { res && res.ok ? resolve(res.data) : fail(new Error((res && res.error) || 'שגיאה בשרת')); })
+        .catch(function () { fail(new Error('אין חיבור לשרת. בדקו את האינטרנט ונסו שוב.')); });
+    } else {
+      setTimeout(function () { try { resolve(Mock[fn].apply(null, args)); } catch (e) { fail(e); } }, 250);
+    }
+  });
+}
+
+/* שרת מדומה לצורך הדגמה בלבד — במערכת האמיתית (Google) הוא לא בשימוש */
+const Mock = (function () {
+  const BIZ = ['דוריה', 'נסיה', 'דרים איילנד'];
+  const CODES = { '1111': { role: 'manager', business: 'דוריה', name: 'מנהל/ת דוריה' }, '2222': { role: 'manager', business: 'נסיה', name: 'מנהל/ת נסיה' },
+    '3333': { role: 'manager', business: 'דרים איילנד', name: 'מנהל/ת דרים איילנד' }, '9999': { role: 'it', business: null, name: 'אחראי IT' }, '8888': { role: 'ceo', business: null, name: 'מנכ"ל' } };
+  function load() { try { return JSON.parse(localStorage.getItem('mock-it') || 'null'); } catch (e) { return null; } }
+  function save(d) { try { localStorage.setItem('mock-it', JSON.stringify(d)); } catch (e) {} }
+  let db = load();
+  if (!db) {
+    const h = 3600e3, now = Date.now();
+    db = { lastId: 1004, closed: [{ business: 'דוריה', at: now - 2 * 86400e3 }, { business: 'נסיה', at: now - 5 * 86400e3 }], tickets: [
+      { id: 1001, opened: new Date(now - 76 * h).toISOString(), business: 'נסיה', name: 'דנה', phone: '050-1234567', description: 'המחשב בעמדת הקבלה לא נדלק', status: 'בטיפול' },
+      { id: 1002, opened: new Date(now - 20 * h).toISOString(), business: 'דוריה', name: 'יוסי', phone: '', description: 'המדפסת במשרד לא מדפיסה — מופיעה שגיאת נייר תקוע', status: 'פתוחה' },
+      { id: 1003, opened: new Date(now - 5 * h).toISOString(), business: 'דרים איילנד', name: 'מיכל', phone: '052-7654321', description: 'אין אינטרנט בקופה 2', status: 'פתוחה' },
+      { id: 1004, opened: new Date(now - 1 * h).toISOString(), business: 'דוריה', name: 'רון', phone: '', description: 'שכחתי סיסמה למייל', status: 'פתוחה' } ] };
+    save(db);
+  }
+  function auth(code) { const u = CODES[String(code || '').trim()]; if (!u) throw new Error('קוד הגישה שגוי'); return u; }
+  return {
+    createTicket: function (t) {
+      if (BIZ.indexOf(t.business) < 0) throw new Error('יש לבחור בית עסק');
+      const id = ++db.lastId; const now = new Date().toISOString();
+      db.tickets.push({ id: id, opened: now, updated: now, business: t.business, name: t.name, phone: t.phone, description: t.description, status: 'פתוחה' });
+      save(db); return { id: id };
+    },
+    login: auth,
+    getTickets: function (code) {
+      const u = auth(code); const since = Date.now() - 30 * 86400e3; const closed = {};
+      BIZ.forEach(function (b) { if (!u.business || u.business === b) closed[b] = db.closed.filter(function (c) { return c.business === b && c.at >= since; }).length; });
+      return { user: u, businesses: BIZ, closed30: closed, tickets: db.tickets.filter(function (t) { return !u.business || t.business === u.business; }) };
+    },
+    updateStatus: function (code, id, status) {
+      const u = auth(code); if (u.role !== 'it') throw new Error('רק צוות ה-IT יכול לשנות סטטוס');
+      const i = db.tickets.findIndex(function (t) { return t.id === id; });
+      if (i < 0) throw new Error('התקלה לא נמצאה');
+      if (status === 'טופל') { db.closed.push({ business: db.tickets[i].business, at: Date.now() }); db.tickets.splice(i, 1); }
+      else db.tickets[i].status = status;
+      save(db); return { ok: true };
+    }
+  };
+})();
+
+/* ---------- ניווט ---------- */
+const VIEWS = ['home', 'report', 'done', 'login', 'dash'];
+function show(v) {
+  VIEWS.forEach(function (x) { document.getElementById('v-' + x).classList.toggle('hidden', x !== v); });
+  document.getElementById('homeBtn').classList.toggle('hidden', v === 'home' || v === 'dash');
+  if (v === 'report') { document.getElementById('reportForm').reset(); document.getElementById('reportErr').textContent = ''; setTimeout(function () { document.getElementById('b1').focus(); }, 0); }
+  if (v === 'login') { document.getElementById('loginErr').textContent = ''; setTimeout(function () { document.getElementById('code').focus(); }, 0); }
+  window.scrollTo(0, 0);
+  if (v !== 'dash') stopAuto();
+}
+function goHome() { show(stored() ? 'dash' : 'home'); if (stored()) loadDash(); }
+
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function toast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.remove('hidden'); clearTimeout(toast._t); toast._t = setTimeout(function () { t.classList.add('hidden'); }, 3500); }
+function fmtDate(iso) { const d = new Date(iso); if (isNaN(d)) return ''; return d.toLocaleString('he-IL', { timeZone: 'Asia/Jerusalem', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }); }
+function age(iso) {
+  const h = (Date.now() - new Date(iso).getTime()) / 3600e3;
+  if (h < 1) return 'לפני פחות משעה';
+  if (h < 24) { const n = Math.floor(h); return n === 1 ? 'לפני שעה' : 'לפני ' + n + ' שעות'; }
+  const d = Math.floor(h / 24); return d === 1 ? 'לפני יום' : d === 2 ? 'לפני יומיים' : 'לפני ' + d + ' ימים';
+}
+const LATE_HOURS = 48;
+
+/* ---------- דיווח תקלה ---------- */
+document.getElementById('reportForm').addEventListener('submit', function (e) {
+  e.preventDefault();
+  const f = e.target, err = document.getElementById('reportErr');
+  const biz = f.querySelector('input[name=business]:checked');
+  const data = { business: biz ? biz.value : '', description: f.description.value.trim(), name: f.name.value.trim(), phone: f.phone.value.trim() };
+  if (!data.business) { err.textContent = 'נא לבחור באיזה בית עסק התקלה'; document.getElementById('b1').focus(); return; }
+  if (data.description.length < 3) { err.textContent = 'נא לכתוב מה התקלה'; f.description.focus(); return; }
+  if (!data.name) { err.textContent = 'נא לכתוב את השם שלך'; f.name.focus(); return; }
+  err.textContent = '';
+  const btn = document.getElementById('reportSubmit'); btn.disabled = true; btn.textContent = 'שולח…';
+  api('createTicket', data).then(function (r) {
+    document.getElementById('doneNum').textContent = '#' + r.id;
+    show('done');
+  }).catch(function (x) { err.textContent = x.message || 'השליחה נכשלה, נסו שוב'; })
+    .then(function () { btn.disabled = false; btn.textContent = 'שליחת התקלה'; });
+});
+
+/* ---------- כניסה ---------- */
+function stored() { try { return localStorage.getItem('it-code') || ''; } catch (e) { return ''; } }
+function store(c) { try { c ? localStorage.setItem('it-code', c) : localStorage.removeItem('it-code'); } catch (e) {} }
+let CODE = '';
+
+document.getElementById('loginForm').addEventListener('submit', function (e) {
+  e.preventDefault();
+  const code = document.getElementById('code').value.trim(), err = document.getElementById('loginErr');
+  if (!code) { err.textContent = 'נא להזין קוד גישה'; return; }
+  const btn = document.getElementById('loginSubmit'); btn.disabled = true; btn.textContent = 'בודק…';
+  api('login', code).then(function () {
+    CODE = code; store(code); document.getElementById('code').value = '';
+    show('dash'); loadDash();
+  }).catch(function (x) { err.textContent = x.message; document.getElementById('code').select(); })
+    .then(function () { btn.disabled = false; btn.textContent = 'כניסה'; });
+});
+
+function logout() { store(''); CODE = ''; STATE = null; show('home'); }
+
+/* ---------- לוח בקרה ---------- */
+let STATE = null, FILTER = { business: 'הכל', status: 'הכל' }, AUTO = null;
+const ROLE_NAMES = { manager: 'מנהל עסק', it: 'צוות IT', ceo: 'הנהלה' };
+
+function stopAuto() { if (AUTO) { clearInterval(AUTO); AUTO = null; } }
+function loadDash(silent) {
+  const btn = document.getElementById('refreshBtn');
+  if (!silent) { btn.disabled = true; btn.textContent = 'טוען…'; }
+  return api('getTickets', CODE).then(function (r) {
+    STATE = r; render();
+    document.getElementById('updatedAt').textContent = 'עודכן: ' + new Date().toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' }) + ' · מתעדכן אוטומטית כל דקה';
+    stopAuto(); AUTO = setInterval(function () { if (!document.hidden) loadDash(true); }, 60000);
+  }).catch(function (x) {
+    if (/קוד/.test(x.message)) { logout(); show('login'); document.getElementById('loginErr').textContent = x.message; }
+    else toast(x.message);
+  }).then(function () { btn.disabled = false; btn.textContent = 'רענון ↻'; });
+}
+
+function render() {
+  const u = STATE.user, all = STATE.tickets;
+  document.getElementById('who').innerHTML = 'שלום, <b>' + esc(u.name) + '</b><span class="role">' + ROLE_NAMES[u.role] + (u.business ? ' · ' + esc(u.business) : '') + '</span>';
+
+  const nOpen = all.filter(function (t) { return t.status === 'פתוחה'; }).length;
+  const nProg = all.filter(function (t) { return t.status === 'בטיפול'; }).length;
+  const nClosed = Object.keys(STATE.closed30).reduce(function (s, k) { return s + STATE.closed30[k]; }, 0);
+  document.getElementById('stats').innerHTML =
+    '<div class="stat open"><b>' + nOpen + '</b><span>פתוחות</span></div>' +
+    '<div class="stat prog"><b>' + nProg + '</b><span>בטיפול</span></div>' +
+    '<div class="stat done"><b>' + nClosed + '</b><span>טופלו ב-30 יום</span></div>';
+
+  // טבלת השוואה בין העסקים — ל-IT ולמנכ"ל
+  const tbl = document.getElementById('bizTable');
+  if (u.role !== 'manager') {
+    let rows = STATE.businesses.map(function (b) {
+      const ts = all.filter(function (t) { return t.business === b; });
+      const oldest = ts.reduce(function (m, t) { return !m || t.opened < m ? t.opened : m; }, '');
+      const late = ts.filter(function (t) { return isLate(t); }).length;
+      return '<tr><th scope="row" style="color:var(--ink);font-size:1rem">' + esc(b) + '</th>' +
+        '<td class="n" style="color:var(--open)">' + ts.filter(function (t) { return t.status === 'פתוחה'; }).length + '</td>' +
+        '<td class="n" style="color:var(--prog)">' + ts.filter(function (t) { return t.status === 'בטיפול'; }).length + '</td>' +
+        '<td class="n">' + (late ? '<span class="tag late">' + late + '</span>' : '0') + '</td>' +
+        '<td class="n" style="color:var(--done)">' + (STATE.closed30[b] || 0) + '</td>' +
+        '<td>' + (oldest ? age(oldest) : '—') + '</td></tr>';
+    }).join('');
+    tbl.innerHTML = '<h3 style="margin:0 0 8px;font-size:1.1rem">מצב לפי בית עסק</h3><div class="tbl-wrap"><table><thead><tr><th scope="col">עסק</th><th scope="col">פתוחות</th><th scope="col">בטיפול</th><th scope="col">ממתינות מעל יומיים</th><th scope="col">טופלו ב-30 יום</th><th scope="col">הוותיקה ביותר</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+    tbl.classList.remove('hidden');
+  } else tbl.classList.add('hidden');
+
+  // מסננים
+  let fh = '';
+  if (u.role !== 'manager') {
+    fh += '<div class="filters" role="group" aria-label="סינון לפי עסק">' + ['הכל'].concat(STATE.businesses).map(function (b) {
+      return '<button type="button" class="chip" aria-pressed="' + (FILTER.business === b) + '" onclick="setFilter(\'business\',\'' + esc(b) + '\')">' + esc(b === 'הכל' ? 'כל העסקים' : b) + '</button>';
+    }).join('') + '</div>';
+  }
+  fh += '<div class="filters" role="group" aria-label="סינון לפי סטטוס">' + ['הכל', 'פתוחה', 'בטיפול'].map(function (s) {
+    return '<button type="button" class="chip" aria-pressed="' + (FILTER.status === s) + '" onclick="setFilter(\'status\',\'' + s + '\')">' + (s === 'הכל' ? 'כל הסטטוסים' : s) + '</button>';
+  }).join('') + '</div>';
+  document.getElementById('filters').innerHTML = fh;
+
+  // רשימה — הוותיקות ראשונות
+  const list = all.filter(function (t) {
+    return (FILTER.business === 'הכל' || t.business === FILTER.business) && (FILTER.status === 'הכל' || t.status === FILTER.status);
+  }).sort(function (a, b) { return a.opened < b.opened ? -1 : 1; });
+
+  const box = document.getElementById('list');
+  if (!list.length) { box.innerHTML = '<div class="card empty">' + (all.length ? 'אין תקלות שמתאימות לסינון' : '🎉 אין תקלות פתוחות כרגע') + '</div>'; return; }
+  box.innerHTML = list.map(function (t) { return ticketHtml(t, u.role === 'it'); }).join('');
+}
+
+function isLate(t) { return t.status === 'פתוחה' && (Date.now() - new Date(t.opened).getTime()) / 3600e3 > LATE_HOURS; }
+
+function ticketHtml(t, canEdit) {
+  const sc = t.status === 'בטיפול' ? 'prog' : 'open', late = isLate(t);
+  let h = '<article class="card ticket s-' + sc + (late ? ' late' : '') + '" aria-label="תקלה ' + esc(t.id) + '">' +
+    '<div class="t-head"><span class="t-id">#' + esc(t.id) + '</span><span class="tag">' + esc(t.business) + '</span>' +
+    '<span class="tag ' + sc + '">' + esc(t.status) + '</span>' + (late ? '<span class="tag late">ממתינה מעל יומיים</span>' : '') + '</div>' +
+    '<p class="t-desc">' + esc(t.description) + '</p>' +
+    '<div class="t-meta"><span>📅 נפתחה ' + fmtDate(t.opened) + ' (' + age(t.opened) + ')</span><span>👤 ' + esc(t.name) + '</span>' +
+    (t.phone ? '<span>📞 <a href="tel:' + esc(t.phone.replace(/[^\d+]/g, '')) + '" dir="ltr">' + esc(t.phone) + '</a></span>' : '') + '</div>';
+  if (canEdit) {
+    h += '<div class="seg" role="group" aria-label="שינוי סטטוס לתקלה ' + esc(t.id) + '"><span class="seg-label">שינוי סטטוס:</span>' +
+      '<button type="button" class="b-open" aria-pressed="' + (t.status === 'פתוחה') + '" onclick="setStatus(' + Number(t.id) + ',\'פתוחה\',this)">פתוחה</button>' +
+      '<button type="button" class="b-prog" aria-pressed="' + (t.status === 'בטיפול') + '" onclick="setStatus(' + Number(t.id) + ',\'בטיפול\',this)">בטיפול</button>' +
+      '<button type="button" class="b-done" onclick="setStatus(' + Number(t.id) + ',\'טופל\',this)">✓ טופל — סגירה</button></div>';
+  }
+  return h + '</article>';
+}
+
+function setFilter(k, v) { FILTER[k] = v; render(); }
+
+function setStatus(id, status, btn) {
+  const t = STATE.tickets.find(function (x) { return Number(x.id) === id; });
+  if (t && t.status === status) return;
+  if (status === 'טופל' && !confirm('לסמן את תקלה #' + id + ' כ"טופל"?\nהתקלה תיסגר ותוסר מהרשימה.')) return;
+  btn.disabled = true;
+  api('updateStatus', CODE, id, status).then(function () {
+    toast(status === 'טופל' ? 'תקלה #' + id + ' נסגרה ✓' : 'תקלה #' + id + ' עודכנה ל"' + status + '"');
+    return loadDash(true);
+  }).catch(function (x) { toast(x.message); btn.disabled = false; loadDash(true); });
+}
+
+/* ---------- התחלה ---------- */
+if (!LIVE) document.getElementById('demoBanner').classList.remove('hidden');
+CODE = stored();
+if (CODE) { show('dash'); loadDash(); } else show('home');
+</script>
+</body>
+</html>
