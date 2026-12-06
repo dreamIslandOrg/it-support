@@ -113,13 +113,13 @@
       <div class="logo" aria-hidden="true">🖥️</div>
       <div>
         <h1>מוקד תקלות מחשוב</h1>
-        <p><span>דוריה</span><span>נסיה</span><span>דרים איילנד</span><span>איי סולומון</span></p>
+        <p><span>דוריה</span><span>נסיה</span><span>דרים איילנד</span><span>איי סולומון</span><span>ריזורט אשקלון</span></p>
       </div>
     </div>
     <button type="button" id="homeBtn" class="btn-light hidden" onclick="goHome()">דף הבית</button>
   </div>
 </header>
-<div id="demoBanner" class="demo hidden">מצב הדגמה — הנתונים נשמרים רק בדפדפן הזה. קודים לניסיון: מנהל דוריה 1111 · נסיה 2222 · דרים איילנד 3333 · איי סולומון 4444 · IT 9999 · מנכ"ל 8888</div>
+<div id="demoBanner" class="demo hidden">מצב הדגמה — הנתונים נשמרים רק בדפדפן הזה. קודים לניסיון: מנהל דוריה 1111 · נסיה 2222 · דרים איילנד 3333 · איי סולומון 4444 · ריזורט אשקלון 5555 · IT 9999 · מנכ"ל 8888</div>
 
 <main class="wrap" id="main">
 
@@ -151,6 +151,7 @@
           <input type="radio" name="business" id="b2" value="נסיה"><label for="b2">נסיה</label>
           <input type="radio" name="business" id="b3" value="דרים איילנד"><label for="b3">דרים איילנד</label>
           <input type="radio" name="business" id="b4" value="איי סולומון"><label for="b4">איי סולומון</label>
+          <input type="radio" name="business" id="b5" value="ריזורט אשקלון"><label for="b5">ריזורט אשקלון</label>
         </div>
       </fieldset>
       <div class="field">
@@ -253,9 +254,9 @@ function api(fn) {
 
 /* שרת מדומה לצורך הדגמה בלבד — במערכת האמיתית (Google) הוא לא בשימוש */
 const Mock = (function () {
-  const BIZ = ['דוריה', 'נסיה', 'דרים איילנד', 'איי סולומון'];
+  const BIZ = ['דוריה', 'נסיה', 'דרים איילנד', 'איי סולומון', 'ריזורט אשקלון'];
   const CODES = { '1111': { role: 'manager', business: 'דוריה', name: 'מנהל/ת דוריה' }, '2222': { role: 'manager', business: 'נסיה', name: 'מנהל/ת נסיה' },
-    '3333': { role: 'manager', business: 'דרים איילנד', name: 'מנהל/ת דרים איילנד' }, '4444': { role: 'manager', business: 'איי סולומון', name: 'מנהל/ת איי סולומון' }, '9999': { role: 'it', business: null, name: 'אחראי IT' }, '8888': { role: 'ceo', business: null, name: 'מנכ"ל' } };
+    '3333': { role: 'manager', business: 'דרים איילנד', name: 'מנהל/ת דרים איילנד' }, '4444': { role: 'manager', business: 'איי סולומון', name: 'מנהל/ת איי סולומון' }, '5555': { role: 'manager', business: 'ריזורט אשקלון', name: 'מנהל/ת ריזורט אשקלון' }, '9999': { role: 'it', business: null, name: 'אחראי IT' }, '8888': { role: 'ceo', business: null, name: 'מנכ"ל' } };
   function load() { try { return JSON.parse(localStorage.getItem('mock-it') || 'null'); } catch (e) { return null; } }
   function save(d) { try { localStorage.setItem('mock-it', JSON.stringify(d)); } catch (e) {} }
   let db = load();
